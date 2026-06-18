@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>തിരൂർ ഡിവിഷൻ സാഹിത്യോത്സവം - കോഡ് ലെറ്റർ ജനറേറ്റർ</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              300: '#93c5fd',
+              400: '#60a5fa',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            }
+          },
+          fontFamily: {
+            sans: ['Outfit', 'Inter', 'sans-serif'],
+            ml: ['Manjari', 'Gayathri', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+  
+  <!-- external library CDNs -->
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- SheetJS -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- jsPDF AutoTable plugin -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 pb-20 md:pb-6 font-sans">
+
+  <!-- Desktop Sidebar / Header -->
+  <header class="bg-brand-900 text-white shadow-md sticky top-0 z-40 no-print">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <!-- Title Area -->
+      <div class="flex items-center space-x-3">
+        <!-- Logo Icon -->
+        <div class="bg-white/10 p-2 rounded-xl border border-white/20">
+          <i data-lucide="award" class="w-8 h-8 text-blue-300"></i>
+        </div>
+        <div>
+          <span class="text-xs uppercase tracking-wider text-blue-200 font-semibold block">Tirur Division Sahithyolsavam</span>
+          <h1 class="font-ml text-xl md:text-2xl font-bold tracking-tight text-white leading-tight">
+            തിരൂർ ഡിവിഷൻ സാഹിത്യോത്സവം
+          </h1>
+        </div>
+      </div>
+      
+      <!-- Sub-badge -->
+      <div class="flex items-center space-x-2">
+        <span class="bg-blue-600/60 border border-blue-400/30 text-white px-3 py-1 rounded-full text-xs font-medium font-ml flex items-center gap-1">
+          <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> കോഡ് ലെറ്റർ ജനറേറ്റർ
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Desktop Tabs Navigation -->
+  <div class="bg-white border-b border-slate-200 sticky top-[72px] z-30 shadow-sm hidden md:block no-print">
+    <div class="max-w-6xl mx-auto px-4 flex space-x-1">
+      <button onclick="switchTab('dashboard')" id="nav-btn-dashboard" class="tab-btn py-4 px-6 font-medium text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2 transition-colors">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+      </button>
+      <button onclick="switchTab('competitions')" id="nav-btn-competitions" class="tab-btn py-4 px-6 font-medium text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2 transition-colors">
+        <i data-lucide="clipboard-list" class="w-4 h-4"></i> Competitions
+      </button>
+      <button onclick="switchTab('draw')" id="nav-btn-draw" class="tab-btn py-4 px-6 font-medium text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2 transition-colors">
+        <i data-lucide="dices" class="w-4 h-4"></i> Spin & Draw
+      </button>
+      <button onclick="switchTab('event-details')" id="nav-btn-event-details" class="tab-btn py-4 px-6 font-medium text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-700 flex items-center gap-2 transition-colors">
+        <i data-lucide="users" class="w-4 h-4"></i> Contestant Assignment
+      </button>
+    </div>
+  </div>
+
+  <!-- Main View Container -->
+  <main class="max-w-6xl mx-auto px-4 py-6">
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-content-dashboard" class="tab-content active space-y-6">
+      
+      <!-- Welcome Message & Malayalam Intro -->
+      <div class="bg-gradient-to-r from-brand-800 to-brand-900 rounded-3xl p-6 md:p-8 text-white relative overflow-hidden shadow-lg border border-brand-700/50">
+        <div class="absolute right-0 bottom-0 opacity-10 transform translate-x-10 translate-y-10">
+          <i data-lucide="bookmark" class="w-64 h-64 text-white"></i>
+        </div>
+        <div class="max-w-2xl relative z-10 space-y-3">
+          <h2 class="text-2xl md:text-3xl font-bold font-ml leading-snug">
+            സ്വാഗതം! തിരൂർ ഡിവിഷൻ സാഹിത്യോത്സവ കോഡ് ലെറ്റർ അലോക്കേഷൻ സിസ്റ്റം
+          </h2>
+          <p class="text-blue-100 text-sm md:text-base leading-relaxed">
+            മത്സരങ്ങൾ നിയന്ത്രിക്കാനും, മത്സരാർത്ഥികൾക്കായി സുതാര്യവും ക്രമരഹിതവുമായ കോഡ് ലെറ്ററുകൾ വേഗത്തിൽ തയ്യാറാക്കാനും ഉള്ള ലളിതമായ സംവിധാനം.
+          </p>
+          <div class="pt-2 flex flex-wrap gap-3">
+            <button onclick="switchTab('competitions'); openAddCompetitionModal();" class="bg-white text-brand-900 hover:bg-blue-50 font-semibold text-sm px-5 py-2.5 rounded-xl shadow-md transition-all flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i> New Competition
+            </button>
+            <button onclick="switchTab('draw');" class="bg-blue-600/50 hover:bg-blue-600 border border-blue-400/40 text-white font-medium text-sm px-5 py-2.5 rounded-xl transition-all flex items-center gap-2">
+              <i data-lucide="dices" class="w-4 h-4"></i> Spin & Draw Code
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Cards Row -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Card 1 -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+          <div class="p-3.5 bg-blue-50 text-blue-600 rounded-xl">
+            <i data-lucide="calendar" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <span class="text-xs text-slate-500 font-semibold block uppercase">Total Events</span>
+            <span id="stat-total-events" class="text-2xl font-bold text-slate-800">0</span>
+          </div>
+        </div>
+        
+        <!-- Card 2 -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+          <div class="p-3.5 bg-cyan-50 text-cyan-600 rounded-xl">
+            <i data-lucide="users" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <span class="text-xs text-slate-500 font-semibold block uppercase">Contestants</span>
+            <span id="stat-total-contestants" class="text-2xl font-bold text-slate-800">0</span>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+          <div class="p-3.5 bg-emerald-50 text-emerald-600 rounded-xl">
+            <i data-lucide="check-square" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <span class="text-xs text-slate-500 font-semibold block uppercase">Codes Assigned</span>
+            <span id="stat-assigned-codes" class="text-2xl font-bold text-slate-800">0</span>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center space-x-4">
+          <div class="p-3.5 bg-indigo-50 text-indigo-600 rounded-xl">
+            <i data-lucide="key" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <span class="text-xs text-slate-500 font-semibold block uppercase">Assigned Ratio</span>
+            <span id="stat-ratio" class="text-2xl font-bold text-slate-800">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Summary List -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h3 class="font-bold text-lg text-slate-800 flex items-center gap-2">
+            <i data-lucide="activity" class="w-5 h-5 text-brand-600"></i> Competitions Overview
+          </h3>
+          <button onclick="switchTab('competitions')" class="text-brand-600 hover:text-brand-800 font-semibold text-xs flex items-center gap-1">
+            View All <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+        
+        <!-- Empty State for Overview -->
+        <div id="overview-empty-state" class="py-12 text-center space-y-3">
+          <div class="inline-flex p-4 bg-slate-50 text-slate-400 rounded-full">
+            <i data-lucide="folder-open" class="w-10 h-10"></i>
+          </div>
+          <p class="text-slate-500 text-sm">No competitions created yet. Create one to get started!</p>
+        </div>
+
+        <!-- Grid of Recent Competitions -->
+        <div id="overview-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 hidden">
+          <!-- Dynamically filled by JS -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- TAB 2: COMPETITIONS -->
+    <section id="tab-content-competitions" class="tab-content space-y-6">
+      
+      <!-- Section Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-bold text-slate-800 font-ml">മത്സരങ്ങളുടെ പട്ടിക (Competitions)</h2>
+          <p class="text-slate-500 text-sm">Create, edit, or select a competition to manage codes.</p>
+        </div>
+        <button onclick="openAddCompetitionModal()" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold px-5 py-2.5 rounded-xl shadow-md flex items-center gap-2 self-start transition-all">
+          <i data-lucide="plus" class="w-5 h-5"></i> Create Competition
+        </button>
+      </div>
+
+      <!-- Search bar -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex items-center gap-3">
+        <i data-lucide="search" class="w-5 h-5 text-slate-400"></i>
+        <input type="text" id="competition-search" oninput="filterCompetitions()" placeholder="Search competitions..." class="w-full text-slate-800 focus:outline-none bg-transparent">
+      </div>
+
+      <!-- Competitions Grid -->
+      <div id="competitions-empty-state" class="bg-white py-16 rounded-2xl border border-slate-200 text-center space-y-3 shadow-sm">
+        <div class="inline-flex p-4 bg-slate-50 text-slate-400 rounded-full">
+          <i data-lucide="clipboard-list" class="w-12 h-12"></i>
+        </div>
+        <p class="text-slate-500 font-medium">No competitions match your search or none have been created yet.</p>
+        <button onclick="openAddCompetitionModal()" class="bg-brand-50 hover:bg-brand-100 text-brand-700 font-semibold px-4 py-2 rounded-xl transition-all">
+          Add One Now
+        </button>
+      </div>
+
+      <div id="competitions-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Dynamically filled by JS -->
+      </div>
+
+    </section>
+
+    <!-- TAB 3: DRAW CODE / SPINNER -->
+    <section id="tab-content-draw" class="tab-content space-y-6">
+      
+      <!-- Section Header -->
+      <div>
+        <h2 class="text-xl font-bold text-slate-800 font-ml">കോഡ് ലെറ്റർ നറുക്കെടുപ്പ് (Spin & Draw Code)</h2>
+        <p class="text-slate-500 text-sm">Select a competition and contestant, then spin to draw an identification code.</p>
+      </div>
+
+      <!-- Setup Drawing Form -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        
+        <!-- Selection Sidebar -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5 lg:col-span-1">
+          <h3 class="font-bold text-slate-800 text-sm uppercase tracking-wider border-b border-slate-100 pb-2 flex items-center gap-1.5">
+            <i data-lucide="settings" class="w-4 h-4 text-brand-600"></i> Draw Config
+          </h3>
+          
+          <!-- Select Competition -->
+          <div class="space-y-2">
+            <label for="draw-comp-select" class="text-xs font-semibold text-slate-600 block">Active Competition</label>
+            <select id="draw-comp-select" onchange="onDrawCompetitionChange()" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent">
+              <!-- Dynamically populated -->
+            </select>
+          </div>
+
+          <!-- Select Contestant -->
+          <div class="space-y-2">
+            <label for="draw-contestant-select" class="text-xs font-semibold text-slate-600 block">Contestant Name</label>
+            <select id="draw-contestant-select" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent">
+              <!-- Dynamically populated -->
+            </select>
+          </div>
+
+          <!-- Quick Text Input (Alternate Draw flow) -->
+          <div class="space-y-2 pt-2 border-t border-slate-100">
+            <label for="draw-manual-name" class="text-xs font-semibold text-slate-600 block">
+              Or Type Contestant Name Directly
+            </label>
+            <input type="text" id="draw-manual-name" placeholder="Enter name to add & draw..." class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+          </div>
+
+          <!-- Sounds / Vibes toggle -->
+          <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+            <span class="text-xs font-semibold text-slate-600 flex items-center gap-1">
+              <i data-lucide="volume-2" class="w-4 h-4 text-slate-400"></i> Sound Effects
+            </span>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="draw-sound-toggle" checked class="sr-only peer">
+              <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:height-4 after:w-4 after:transition-all peer-checked:bg-brand-600"></div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Drawing Stage -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col items-center justify-center min-h-[400px] text-center space-y-6 relative overflow-hidden">
+          
+          <div id="draw-stage-inactive" class="space-y-4">
+            <div class="w-20 h-20 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto">
+              <i data-lucide="dices" class="w-10 h-10 animate-bounce"></i>
+            </div>
+            <h3 class="font-bold text-lg text-slate-800 font-ml">നറുക്കെടുപ്പിനായി തയ്യാറാണ്</h3>
+            <p class="text-slate-500 max-w-sm text-sm mx-auto">
+              Select a competition and contestant on the left to begin the code letter drawing.
+            </p>
+          </div>
+
+          <!-- Active Drawing Stage -->
+          <div id="draw-stage-active" class="hidden w-full flex flex-col items-center space-y-6">
+            <!-- Target Banner -->
+            <div class="bg-brand-50 text-brand-800 px-6 py-2.5 rounded-2xl border border-brand-100 font-medium text-sm inline-flex items-center gap-2">
+              <i data-lucide="user" class="w-4 h-4 text-brand-600"></i> Drawing Code for: <strong id="draw-target-display" class="font-bold">Contestant Name</strong>
+            </div>
+
+            <!-- CSS Slot-Machine Spinner -->
+            <div id="spinner-box" class="spinner-container my-4 spinner-spinning">
+              <div class="spinner-overlay"></div>
+              <div class="spinner-center-line"></div>
+              <div id="spinner-reel" class="spinner-reel">
+                <!-- Stacked codes dynamically added here -->
+                <div class="spinner-item font-sans">???</div>
+              </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="space-y-3 w-full max-w-xs">
+              <button id="spin-btn" onclick="startSpinning()" class="w-full bg-gradient-to-r from-brand-600 to-blue-600 hover:from-brand-700 hover:to-blue-700 text-white font-bold py-4 px-6 rounded-2xl shadow-lg shadow-brand-500/20 active:scale-95 transition-all text-lg flex items-center justify-center gap-2">
+                <i data-lucide="refresh-cw" class="w-5 h-5 animate-spin-slow"></i> SPIN TO DRAW
+              </button>
+              <p class="text-slate-400 text-xs">Press button to select random unassigned code.</p>
+            </div>
+          </div>
+
+          <!-- Reveal Modal/State -->
+          <div id="draw-stage-reveal" class="hidden w-full flex flex-col items-center space-y-6 animate-fade-in">
+            <div class="text-xs uppercase tracking-widest text-slate-400 font-semibold">Lottery Result</div>
+            
+            <!-- 3D Flipping Card -->
+            <div id="reveal-card" class="flip-card cursor-pointer" onclick="toggleCardFlip()">
+              <div class="flip-card-inner">
+                <!-- Card Front (Hidden until clicked or flipped) -->
+                <div class="flip-card-front">
+                  <div class="font-ml text-sm mb-2 opacity-85">Tirur Division</div>
+                  <i data-lucide="award" class="w-12 h-12 text-blue-200 mb-2"></i>
+                  <div class="text-xs font-semibold uppercase tracking-wider text-blue-100">Tap to Reveal</div>
+                </div>
+                <!-- Card Back (Shows winner code) -->
+                <div class="flip-card-back">
+                  <div class="font-ml text-xs text-slate-500 mb-1" id="reveal-card-event-name">Event Name</div>
+                  <div id="reveal-code-text" class="text-5xl font-extrabold text-brand-900 tracking-tight font-sans">A01</div>
+                  <div class="w-10 h-0.5 bg-brand-200 my-2"></div>
+                  <div class="text-xs font-bold text-slate-600 truncate max-w-[150px]" id="reveal-contestant-name">Contestant</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-4 text-center">
+              <div class="bg-emerald-50 text-emerald-800 border border-emerald-100 rounded-2xl px-5 py-2 inline-flex items-center gap-1.5 text-sm">
+                <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i> Code Assigned successfully!
+              </div>
+
+              <div class="flex items-center justify-center gap-3">
+                <button onclick="printSingleCodeSlip()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-5 py-2.5 rounded-xl border border-slate-200 transition-all flex items-center gap-1.5 text-sm">
+                  <i data-lucide="printer" class="w-4 h-4"></i> Print Slip
+                </button>
+                <button onclick="resetDrawStage()" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold px-6 py-2.5 rounded-xl transition-all flex items-center gap-1.5 text-sm shadow-md">
+                  Draw Next <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- TAB 4: ACTIVE COMPETITION / DETAILS -->
+    <section id="tab-content-event-details" class="tab-content space-y-6">
+      
+      <!-- Selector Header -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center space-x-3 w-full md:w-auto">
+          <div class="bg-brand-50 p-2.5 text-brand-600 rounded-xl">
+            <i data-lucide="folder" class="w-6 h-6"></i>
+          </div>
+          <div class="space-y-1 w-full md:w-64">
+            <label for="event-detail-select" class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Active Event Manager</label>
+            <select id="event-detail-select" onchange="onDetailCompetitionChange()" class="w-full font-ml font-bold text-slate-800 focus:outline-none bg-transparent py-0.5 border-b border-dashed border-slate-300 hover:border-slate-500 cursor-pointer">
+              <!-- Dynamically populated -->
+            </select>
+          </div>
+        </div>
+
+        <div id="active-event-controls" class="flex flex-wrap items-center gap-2 hidden">
+          <button onclick="openEditCompetitionModal()" class="bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold px-4 py-2 rounded-xl transition-all flex items-center gap-1 text-sm">
+            <i data-lucide="edit-3" class="w-4 h-4"></i> Edit
+          </button>
+          <button onclick="deleteActiveCompetition()" class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-100 font-semibold px-4 py-2 rounded-xl transition-all flex items-center gap-1 text-sm">
+            <i data-lucide="trash-2" class="w-4 h-4"></i> Delete
+          </button>
+        </div>
+      </div>
+
+      <!-- Detail Views Container -->
+      <div id="detail-view-empty-state" class="bg-white py-16 rounded-2xl border border-slate-200 text-center space-y-3 shadow-sm">
+        <div class="inline-flex p-4 bg-slate-50 text-slate-400 rounded-full">
+          <i data-lucide="layers" class="w-12 h-12"></i>
+        </div>
+        <p class="text-slate-500 font-medium">Please select a competition above to manage contestants and export results.</p>
+      </div>
+
+      <!-- Loaded Details Panel -->
+      <div id="detail-view-loaded" class="grid grid-cols-1 lg:grid-cols-3 gap-6 hidden">
+        
+        <!-- Left 2 Cols: Contestant Table -->
+        <div class="lg:col-span-2 space-y-6">
+          
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <!-- Table Header -->
+            <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div>
+                <h3 class="font-bold text-slate-800 text-lg flex items-center gap-1.5 font-ml">
+                  മത്സരാർത്ഥികളുടെ വിവരങ്ങൾ (Contestants List)
+                </h3>
+                <p class="text-slate-500 text-xs">Assign code letters and manage participant names.</p>
+              </div>
+
+              <!-- Action buttons -->
+              <div class="flex items-center gap-2">
+                <button onclick="openBulkImportModal()" class="bg-blue-50 hover:bg-blue-100 text-brand-700 font-semibold px-3 py-2 rounded-xl text-xs transition-all flex items-center gap-1 border border-brand-100">
+                  <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Bulk Import
+                </button>
+                <button onclick="clearAllAssignments()" class="bg-slate-50 hover:bg-slate-100 text-slate-600 font-semibold px-3 py-2 rounded-xl text-xs transition-all flex items-center gap-1 border border-slate-200">
+                  <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Reset Codes
+                </button>
+              </div>
+            </div>
+
+            <!-- Live Adding Inputs -->
+            <div class="p-4 bg-slate-50 border-b border-slate-100 flex flex-col sm:flex-row gap-3">
+              <input type="text" id="new-contestant-name" placeholder="Enter contestant name..." class="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <button onclick="addNewContestant()" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl flex items-center justify-center gap-1.5 whitespace-nowrap shadow-sm">
+                <i data-lucide="plus" class="w-4 h-4"></i> Add Participant
+              </button>
+            </div>
+
+            <!-- Contestants Table Element -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-500 text-xs font-semibold uppercase border-b border-slate-100">
+                    <th class="py-4 px-6 text-center w-16">Sl.No</th>
+                    <th class="py-4 px-6">Contestant Name</th>
+                    <th class="py-4 px-6 text-center w-40">Assigned Code</th>
+                    <th class="py-4 px-6 text-center w-28">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="contestants-table-body" class="divide-y divide-slate-100 text-sm">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Table Empty State -->
+            <div id="table-empty-state" class="py-16 text-center space-y-3 hidden">
+              <div class="inline-flex p-3.5 bg-slate-50 text-slate-400 rounded-full">
+                <i data-lucide="users-round" class="w-8 h-8"></i>
+              </div>
+              <p class="text-slate-500 text-sm">No contestants added to this competition yet.</p>
+            </div>
+
+            <div class="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-between text-xs text-slate-500">
+              <span id="contestant-count-summary">Total contestants: 0</span>
+              <span id="assignment-count-summary">0 Assigned</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right 1 Col: Code Pool & Export -->
+        <div class="space-y-6 lg:col-span-1">
+          
+          <!-- Code Pool Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+            <h3 class="font-bold text-slate-800 text-sm uppercase tracking-wider border-b border-slate-100 pb-2 flex items-center gap-1.5">
+              <i data-lucide="grid" class="w-4 h-4 text-brand-600"></i> Code Pool
+            </h3>
+            <p class="text-slate-500 text-xs leading-relaxed">
+              Below are all the code letters generated for this competition. Active/Assigned codes are highlighted in blue.
+            </p>
+
+            <div id="code-pool-grid" class="flex flex-wrap gap-2 pt-2">
+              <!-- Dynamically generated codes -->
+            </div>
+          </div>
+
+          <!-- Export/Actions Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+            <h3 class="font-bold text-slate-800 text-sm uppercase tracking-wider border-b border-slate-100 pb-2 flex items-center gap-1.5">
+              <i data-lucide="download" class="w-4 h-4 text-brand-600"></i> Export & Print
+            </h3>
+            <p class="text-slate-500 text-xs leading-relaxed">
+              Export generated allocations for judges' score sheets or contestant reference.
+            </p>
+
+            <div class="space-y-2 pt-2">
+              <!-- Export Excel -->
+              <button onclick="exportToExcel()" class="w-full bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold px-4 py-3 rounded-xl border border-slate-200 transition-all flex items-center gap-2 text-sm justify-between">
+                <span class="flex items-center gap-2">
+                  <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-600"></i> Export Excel (XLSX)
+                </span>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+              </button>
+
+              <!-- Export CSV -->
+              <button onclick="exportToCSV()" class="w-full bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold px-4 py-3 rounded-xl border border-slate-200 transition-all flex items-center gap-2 text-sm justify-between">
+                <span class="flex items-center gap-2">
+                  <i data-lucide="file-text" class="w-4 h-4 text-blue-500"></i> Export CSV Format
+                </span>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+              </button>
+
+              <!-- Export PDF -->
+              <button onclick="exportToPDF()" class="w-full bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold px-4 py-3 rounded-xl border border-slate-200 transition-all flex items-center gap-2 text-sm justify-between">
+                <span class="flex items-center gap-2">
+                  <i data-lucide="file-down" class="w-4 h-4 text-rose-500"></i> Download PDF Document
+                </span>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+              </button>
+
+              <!-- Print Slips -->
+              <button onclick="printCompetitionSlips()" class="w-full bg-brand-50 hover:bg-brand-100 text-brand-700 font-semibold px-4 py-3 rounded-xl border border-brand-100 transition-all flex items-center gap-2 text-sm justify-between">
+                <span class="flex items-center gap-2">
+                  <i data-lucide="printer" class="w-4 h-4"></i> Print Code Slips (Cards)
+                </span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- BOTTOM NAVIGATION BAR (Mobile-First Floating Tab Bar) -->
+  <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 shadow-2xl py-2 px-6 flex justify-around items-center z-40 md:hidden no-print">
+    <!-- Tab Dashboard -->
+    <button onclick="switchTab('dashboard')" id="mobile-nav-btn-dashboard" class="flex flex-col items-center justify-center space-y-1 text-slate-400 focus:outline-none">
+      <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+      <span class="text-[10px] font-semibold">Home</span>
+    </button>
+    <!-- Tab Competitions -->
+    <button onclick="switchTab('competitions')" id="mobile-nav-btn-competitions" class="flex flex-col items-center justify-center space-y-1 text-slate-400 focus:outline-none">
+      <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+      <span class="text-[10px] font-semibold">Events</span>
+    </button>
+    <!-- Tab Spin -->
+    <button onclick="switchTab('draw')" id="mobile-nav-btn-draw" class="flex flex-col items-center justify-center space-y-1 text-slate-400 focus:outline-none relative">
+      <div class="bg-brand-600 text-white p-3.5 rounded-full absolute -top-7 border-4 border-slate-50 shadow-lg transition-transform active:scale-95">
+        <i data-lucide="dices" class="w-5 h-5"></i>
+      </div>
+      <span class="text-[10px] font-semibold pt-6">Spin & Draw</span>
+    </button>
+    <!-- Tab Assignment -->
+    <button onclick="switchTab('event-details')" id="mobile-nav-btn-event-details" class="flex flex-col items-center justify-center space-y-1 text-slate-400 focus:outline-none">
+      <i data-lucide="users" class="w-5 h-5"></i>
+      <span class="text-[10px] font-semibold">Assign</span>
+    </button>
+  </nav>
+
+  <!-- MODALS SECTION -->
+
+  <!-- Add/Edit Competition Modal -->
+  <div id="competition-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4 no-print">
+    <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl border border-slate-100 overflow-hidden transform translate-y-4 transition-transform duration-300">
+      
+      <!-- Modal Header -->
+      <div class="bg-brand-900 text-white px-6 py-4 flex items-center justify-between">
+        <h3 id="competition-modal-title" class="font-bold font-ml text-lg">새 Competition</h3>
+        <button onclick="closeCompetitionModal()" class="text-white/80 hover:text-white focus:outline-none">
+          <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+      </div>
+
+      <!-- Modal Form -->
+      <form id="competition-form" onsubmit="saveCompetition(event)" class="p-6 space-y-4">
+        <input type="hidden" id="modal-comp-id">
+        
+        <!-- Name -->
+        <div class="space-y-1.5">
+          <label for="modal-comp-name" class="text-xs font-semibold text-slate-600 block">Competition Name (in Malayalam/English)</label>
+          <input type="text" id="modal-comp-name" required placeholder="e.g. മാപ്പിളപ്പാട്ട് (High School)" class="w-full p-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+        </div>
+
+        <!-- Contestants Count -->
+        <div class="space-y-1.5">
+          <label for="modal-comp-contestants" class="text-xs font-semibold text-slate-600 block">Number of Contestants</label>
+          <input type="number" id="modal-comp-contestants" min="1" max="15" required placeholder="e.g. 10" class="w-full p-3 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+          <span class="text-[10px] text-slate-500 font-ml block">പരമാവധി 15 മത്സരാർത്ഥികൾ (A മുതൽ O വരെ) / Max 15 contestants (A to O)</span>
+        </div>
+
+        <!-- Submit -->
+        <div class="pt-4 flex items-center justify-end gap-3">
+          <button type="button" onclick="closeCompetitionModal()" class="px-5 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors">
+            Cancel
+          </button>
+          <button type="submit" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-bold shadow-md transition-colors">
+            Save & Generate Pool
+          </button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- Bulk Import Modal -->
+  <div id="bulk-import-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 items-center justify-center hidden p-4 no-print">
+    <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl border border-slate-100 overflow-hidden transform translate-y-4 transition-transform duration-300">
+      
+      <!-- Modal Header -->
+      <div class="bg-brand-900 text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="font-bold font-ml text-lg">Bulk Import Contestants</h3>
+        <button onclick="closeBulkImportModal()" class="text-white/80 hover:text-white focus:outline-none">
+          <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+      </div>
+
+      <!-- Modal Form -->
+      <div class="p-6 space-y-4">
+        <div class="text-xs text-slate-500 leading-relaxed space-y-1">
+          <p>Paste a list of contestant names. Put <strong>each name on a new line</strong>.</p>
+          <p class="text-brand-600 font-medium">Note: If names exceed the number of contestants configured for this event, the list will be truncated.</p>
+        </div>
+
+        <textarea id="bulk-import-names" rows="8" placeholder="Contestant 1&#10;Contestant 2&#10;Contestant 3" class="w-full p-3 border border-slate-200 rounded-2xl text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none font-sans"></textarea>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" onclick="closeBulkImportModal()" class="px-5 py-2.5 border border-slate-200 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors">
+            Cancel
+          </button>
+          <button onclick="saveBulkImport()" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-bold shadow-md transition-colors">
+            Import Names
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PRINT SLIPS TEMPLATE (Hidden from normal UI view, only for window.print) -->
+  <div id="print-area" class="print-only">
+    <!-- Dynamically populated slips -->
+  </div>
+
+  <!-- Main JavaScript File -->
+  <script src="app.js"></script>
+</body>
+</html>
